@@ -1,0 +1,687 @@
+
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>統計思維自我診斷——安鼠之亂｜慈濟大學人發系</title>
+<style>
+:root {
+  --bg: #f5f4ed; --surface: #faf9f5; --fg: #141413; --muted: #5e5d59;
+  --stone: #87867f; --border: #f0eee6; --border-warm: #e8e6dc;
+  --accent: #c96442; --accent-h: #b5593a; --dark-bg: #141413;
+  --dark-surface: #30302e; --sand: #e8e6dc; --charcoal: #4d4c48;
+  --ivory: #faf9f5; --silver: #b0aea5;
+  --font-d: Georgia, 'Iowan Old Style', serif;
+  --font-b: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-m: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-b); background: var(--bg); color: var(--fg); min-height: 100vh; line-height: 1.6; }
+
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
+
+#s-land { flex-direction: column; }
+
+.land-hero { background: var(--dark-bg); padding: 60px 24px 52px; position: relative; overflow: hidden; }
+.land-hero::before { content: ''; position: absolute; inset: 0; z-index: 0; }
+.land-hero-in { max-width: 880px; margin: 0 auto; position: relative; z-index: 1; }
+
+.calm-blocks { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.calm-block { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.4; animation: float 20s ease-in-out infinite; }
+.calm-block:nth-child(1) { width: 300px; height: 300px; background: #d4a574; top: -50px; left: -50px; animation-delay: 0s; }
+.calm-block:nth-child(2) { width: 250px; height: 250px; background: #a8c4b8; top: 20%; right: -30px; animation-delay: -5s; }
+.calm-block:nth-child(3) { width: 200px; height: 200px; background: #c9b8a8; bottom: -30px; left: 30%; animation-delay: -10s; }
+.calm-block:nth-child(4) { width: 180px; height: 180px; background: #b8c4d4; top: 60%; left: 10%; animation-delay: -15s; }
+.calm-block:nth-child(5) { width: 220px; height: 220px; background: #d4c4b8; bottom: 10%; right: 20%; animation-delay: -7s; }
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(20px, -30px) scale(1.05); }
+  50% { transform: translate(-10px, 20px) scale(0.95); }
+  75% { transform: translate(30px, 10px) scale(1.02); }
+}
+
+.eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 16px; }
+.land-title { font-family: var(--font-d); font-size: clamp(36px,5.5vw,58px); font-weight: 500; line-height: 1.15; margin: 0 0 20px; color: var(--ivory); }
+.land-sub { font-size: 16px; color: var(--silver); line-height: 1.75; max-width: 600px; margin: 0 0 28px; }
+.cna-link { display: inline-flex; align-items: center; gap: 8px; background: rgba(201,100,66,.12); border: 1px solid rgba(201,100,66,.3); border-radius: 8px; padding: 10px 16px; font-size: 14px; color: #e8a088; text-decoration: none; transition: background .15s; }
+.cna-link:hover { background: rgba(201,100,66,.22); }
+.cna-link .arrow { font-size: 12px; opacity: .7; }
+
+.land-info { background: var(--bg); padding: 52px 24px; }
+.land-info-in { max-width: 700px; margin: 0 auto; }
+
+.info-card { background: var(--surface); border: 1px solid var(--border-warm); border-radius: 16px; padding: 0; overflow: hidden; }
+.ic-visual { background: linear-gradient(135deg, rgba(201,100,66,.06) 0%, rgba(201,100,66,.02) 100%); padding: 32px 28px 24px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border); }
+.ic-visual svg { max-width: 280px; width: 100%; height: auto; }
+.ic-content { padding: 28px; }
+.ic-tag { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+.ic-title { font-family: var(--font-d); font-size: 20px; font-weight: 500; margin: 0 0 16px; line-height: 1.3; }
+.ic-body { font-size: 15px; color: var(--muted); line-height: 1.85; }
+.ic-body strong { color: var(--fg); font-weight: 500; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+.pill { background: var(--sand); border: 1px solid var(--border-warm); border-radius: 100px; padding: 5px 14px; font-size: 13px; color: var(--muted); }
+
+.land-cta { background: var(--bg); padding: 0 24px 64px; text-align: center; }
+.land-cta-in { max-width: 480px; margin: 0 auto; }
+.land-cta p { font-size: 15px; color: var(--muted); margin: 0 0 24px; }
+
+#s-quiz { padding: 0; }
+.quiz-hd { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; position: sticky; top: 0; z-index: 10; }
+.quiz-hd-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 16px; }
+.prog-lbl { font-size: 13px; color: var(--stone); white-space: nowrap; flex-shrink: 0; }
+.prog-bar { flex: 1; height: 4px; background: var(--border-warm); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .3s ease; }
+
+.quiz-body { flex: 1; padding: 44px 24px 32px; max-width: 760px; margin: 0 auto; width: 100%; }
+.q-rule { display: inline-block; background: var(--surface); border: 1px solid var(--border-warm); border-radius: 100px; padding: 3px 12px; font-size: 12px; color: var(--stone); font-weight: 500; letter-spacing: .04em; margin-bottom: 14px; }
+.q-num { font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.q-title { font-family: var(--font-d); font-size: clamp(20px,3.2vw,28px); font-weight: 500; line-height: 1.3; margin: 0 0 18px; }
+.q-scene { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border-warm); border-radius: 8px; padding: 18px 22px; font-size: 15px; color: var(--muted); line-height: 1.75; margin-bottom: 28px; }
+.q-scene p { margin: 0 0 10px; }
+.q-scene p:last-child { margin: 0; }
+
+.opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 36px; }
+.opt { display: flex; align-items: flex-start; gap: 12px; background: var(--surface); border: 1.5px solid var(--border-warm); border-radius: 12px; padding: 14px 18px; cursor: pointer; text-align: left; width: 100%; font-family: var(--font-b); transition: border-color .15s, background .15s, box-shadow .15s; }
+.opt:hover { border-color: var(--accent); background: var(--ivory); box-shadow: 0 0 0 3px rgba(201,100,66,.07); }
+.opt.sel { border-color: var(--accent); background: rgba(201,100,66,.06); box-shadow: 0 0 0 3px rgba(201,100,66,.12); }
+.opt-ltr { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--border-warm); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); transition: background .15s, color .15s; }
+.opt.sel .opt-ltr { background: var(--accent); color: #fff; }
+.opt-txt { font-size: 15px; color: var(--fg); line-height: 1.55; padding-top: 3px; }
+
+.quiz-nav { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); }
+.need-ans { text-align: center; color: var(--accent); font-size: 13px; padding: 6px; margin-top: 8px; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 60%{transform:translateX(6px)} }
+.shake { animation: shake .28s ease-in-out; }
+
+#s-res, #s-prompt { padding: 0; }
+.res-hero { background: var(--dark-bg); padding: 56px 24px; }
+.res-hero-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 36px; flex-wrap: wrap; }
+.res-badge { flex-shrink: 0; }
+.res-badge svg { width: 120px; height: 120px; }
+@media(max-width:500px){ .res-badge svg { width: 90px; height: 90px; } }
+.res-text { flex: 1; min-width: 240px; }
+.res-lbl { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--silver); margin-bottom: 10px; }
+.res-score { font-family: var(--font-d); font-size: clamp(44px,8vw,72px); font-weight: 500; line-height: 1; color: var(--ivory); margin-bottom: 6px; }
+.res-score em { color: var(--accent); font-style: normal; }
+.res-rank { font-size: 14px; font-weight: 500; margin-bottom: 12px; padding: 4px 14px; border-radius: 100px; display: inline-block; }
+.res-rank.bronze { background: rgba(205,127,50,.2); color: #e8a060; }
+.res-rank.silver { background: rgba(192,192,192,.2); color: #d0d0d0; }
+.res-rank.gold { background: rgba(255,215,0,.2); color: #f5d742; }
+.res-rank.platinum { background: rgba(229,228,226,.25); color: #f0efed; }
+.res-verdict { font-size: 17px; color: var(--silver); margin-bottom: 12px; line-height: 1.45; }
+.res-sum { font-size: 14px; color: #6e6d68; line-height: 1.7; max-width: 480px; }
+
+.res-body { padding: 44px 24px 40px; max-width: 760px; margin: 0 auto; width: 100%; }
+.sec-hd { font-family: var(--font-d); font-size: 21px; font-weight: 500; color: var(--fg); margin: 0 0 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+
+.a-card { background: var(--surface); border: 1px solid var(--border-warm); border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+.a-hd { padding: 14px 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+.a-icon { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; font-weight: 700; }
+.a-icon.ok { background: #d4edda; color: #155724; }
+.a-icon.no { background: #fde8e8; color: #b53333; }
+.a-title { font-weight: 500; font-size: 14px; color: var(--fg); flex: 1; }
+.a-status { font-size: 13px; font-weight: 500; }
+.a-status.ok { color: #155724; }
+.a-status.no { color: #b53333; }
+.a-body { padding: 14px 18px; }
+.a-cmp { margin-bottom: 12px; }
+.a-row { display: flex; gap: 8px; font-size: 13px; margin-bottom: 5px; }
+.a-row-lbl { font-weight: 700; flex-shrink: 0; font-size: 11px; padding-top: 3px; letter-spacing: .04em; }
+.a-row-lbl.you { color: #b53333; }
+.a-row-lbl.cor { color: #155724; }
+.a-row-val { color: var(--muted); line-height: 1.5; }
+.a-exp { font-size: 14px; color: var(--muted); line-height: 1.72; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 13px 16px; }
+.a-hint { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 12px; color: var(--stone); font-style: italic; }
+
+.res-bar { background: var(--surface); border-top: 1px solid var(--border); padding: 16px 24px; }
+.res-bar-in { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+
+.prompt-hero { background: var(--dark-bg); padding: 48px 24px; }
+.prompt-hero-in { max-width: 760px; margin: 0 auto; }
+.prompt-hero h1 { font-family: var(--font-d); font-size: clamp(28px,5vw,40px); font-weight: 500; color: var(--ivory); margin: 0 0 12px; }
+.prompt-hero p { font-size: 15px; color: var(--silver); line-height: 1.7; margin: 0; max-width: 560px; }
+
+.prompt-body { padding: 44px 24px 40px; max-width: 760px; margin: 0 auto; width: 100%; }
+
+.p-card { background: var(--dark-bg); border-radius: 12px; overflow: hidden; margin-bottom: 18px; }
+.p-hd { padding: 12px 18px; background: var(--dark-surface); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.p-title { font-size: 13px; font-weight: 500; color: var(--silver); flex: 1; }
+.p-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.copy-btn, .line-btn, .mail-btn { border: none; border-radius: 6px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-family: var(--font-b); transition: background .15s; white-space: nowrap; }
+.copy-btn { background: rgba(255,255,255,.1); color: var(--silver); }
+.copy-btn:hover { background: rgba(255,255,255,.18); }
+.copy-btn.copied { color: #a8d5b5; }
+.line-btn { background: rgba(6,199,85,.15); color: #4cd98a; }
+.line-btn:hover { background: rgba(6,199,85,.25); }
+.mail-btn { background: rgba(201,100,66,.18); color: #e8a088; }
+.mail-btn:hover { background: rgba(201,100,66,.28); }
+.p-body { padding: 18px 20px; overflow-x: auto; }
+.p-text { font-family: var(--font-m); font-size: 12.5px; color: #d4d0c8; line-height: 1.78; white-space: pre-wrap; word-break: break-word; margin: 0; }
+
+.all-ok { background: #f0f9f4; border: 1px solid #c8e6d1; border-radius: 12px; padding: 22px 24px; text-align: center; margin-bottom: 20px; }
+.all-ok-icon { font-size: 36px; margin-bottom: 10px; }
+.all-ok-title { font-family: var(--font-d); font-size: 20px; font-weight: 500; color: #155724; margin-bottom: 6px; }
+.all-ok-txt { font-size: 14px; color: #2d6a4f; }
+
+.prompt-share-sec { margin-bottom: 0; }
+.prompt-share-bar { background: var(--surface); border: 1px solid var(--border-warm); border-radius: 12px; padding: 20px 24px; margin-top: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.prompt-share-bar-lbl { font-size: 14px; color: var(--muted); flex-shrink: 0; }
+.prompt-share-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.share-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-family: var(--font-b); font-weight: 500; cursor: pointer; border: none; text-decoration: none; transition: background .15s, transform .1s; }
+.share-btn:hover { transform: translateY(-1px); }
+.share-btn.line { background: #06c755; color: #fff; }
+.share-btn.line:hover { background: #05b24c; }
+.share-btn.email { background: var(--accent); color: #fff; }
+.share-btn.email:hover { background: var(--accent-h); }
+.share-btn.copy { background: var(--sand); color: var(--charcoal); }
+.share-btn.copy:hover { background: #d8d6cb; }
+
+.section-divider { margin: 56px 0; display: flex; align-items: center; gap: 20px; }
+.section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--border-warm), transparent); }
+.section-divider-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border-warm); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+.course-sec { margin-top: 0; }
+.instructor-card { background: var(--surface); border: 1px solid var(--border-warm); border-radius: 16px; padding: 28px; margin-bottom: 24px; display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+.instructor-photo { flex-shrink: 0; width: 160px; height: 160px; border-radius: 16px; background: linear-gradient(135deg, rgba(201,100,66,.1), rgba(168,196,184,.1)); display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid var(--border-warm); box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+.instructor-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+.instructor-info { flex: 1; min-width: 240px; }
+.instructor-name { font-family: var(--font-d); font-size: 26px; font-weight: 500; margin: 0 0 4px; }
+.instructor-dept { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+.instructor-bio { font-size: 14px; color: var(--muted); line-height: 1.8; }
+
+.course-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 0; }
+@media(max-width:640px){ .course-grid { grid-template-columns: 1fr; } .instructor-card { flex-direction: column; align-items: center; text-align: center; } }
+.course-card { background: var(--surface); border: 1px solid var(--border-warm); border-radius: 12px; padding: 24px; }
+.cc-tag { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+.cc-title { font-family: var(--font-d); font-size: 18px; font-weight: 500; margin: 0 0 12px; line-height: 1.3; }
+.cc-body { font-size: 14px; color: var(--muted); line-height: 1.8; }
+.cc-body ul { margin: 10px 0 0; padding-left: 18px; }
+.cc-body li { margin-bottom: 4px; }
+
+.contact-sec { background: var(--dark-bg); margin-top: 52px; padding: 52px 24px; }
+.contact-in { max-width: 760px; margin: 0 auto; }
+.contact-hd { font-family: var(--font-d); font-size: 22px; font-weight: 500; color: var(--ivory); margin: 0 0 6px; }
+.contact-sub { font-size: 14px; color: #6e6d68; margin: 0 0 28px; }
+.contact-card { background: var(--dark-surface); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 24px; display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.ct-info { flex: 1; min-width: 220px; }
+.ct-name { font-family: var(--font-d); font-size: 20px; font-weight: 500; color: var(--ivory); margin-bottom: 4px; }
+.ct-dept { font-size: 13px; color: var(--stone); margin-bottom: 14px; }
+.ct-row { display: flex; gap: 8px; font-size: 14px; margin-bottom: 8px; align-items: center; }
+.ct-lbl { font-size: 11px; color: var(--stone); letter-spacing: .06em; min-width: 36px; }
+.ct-val { color: #c8c5be; }
+.ct-val a { color: #e8a088; text-decoration: none; }
+.ct-val a:hover { text-decoration: underline; }
+.ct-actions { display: flex; flex-direction: column; gap: 10px; min-width: 160px; }
+.ct-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 8px; font-size: 14px; font-family: var(--font-b); font-weight: 500; cursor: pointer; border: none; text-decoration: none; transition: background .15s, transform .1s; }
+.ct-btn:hover { transform: translateY(-1px); }
+.ct-btn.line { background: #06c755; color: #fff; }
+.ct-btn.line:hover { background: #05b24c; }
+.ct-btn.email { background: var(--accent); color: #fff; }
+.ct-btn.email:hover { background: var(--accent-h); }
+.ct-btn.copy2 { background: rgba(255,255,255,.1); color: var(--silver); }
+.ct-btn.copy2:hover { background: rgba(255,255,255,.18); }
+.share-note { font-size: 12px; color: var(--stone); margin-top: 16px; line-height: 1.7; }
+
+.btn-p { background: var(--accent); color: #fff; border: none; padding: 14px 32px; border-radius: 12px; font-size: 16px; font-weight: 500; font-family: var(--font-b); cursor: pointer; transition: background .15s, transform .1s; }
+.btn-p:hover { background: var(--accent-h); transform: translateY(-1px); }
+.btn-s { background: var(--sand); color: var(--charcoal); border: none; padding: 11px 22px; border-radius: 8px; font-size: 15px; font-weight: 500; font-family: var(--font-b); cursor: pointer; box-shadow: 0 0 0 1px #d1cfc5; transition: background .15s; }
+.btn-s:hover { background: #d8d6cb; }
+.btn-g { background: transparent; color: var(--muted); border: none; padding: 11px 18px; border-radius: 8px; font-size: 15px; font-family: var(--font-b); cursor: pointer; }
+.btn-g:hover { color: var(--fg); }
+
+@media(max-width:600px){
+  .quiz-body, .res-body, .prompt-body { padding-left: 16px; padding-right: 16px; }
+  .land-hero { padding: 44px 16px 36px; }
+  .land-info { padding: 32px 16px; }
+  .land-cta { padding-bottom: 48px; }
+  .contact-card { flex-direction: column; }
+  .ct-actions { flex-direction: row; flex-wrap: wrap; }
+  .res-bar-in { justify-content: center; }
+  .res-hero-in { justify-content: center; text-align: center; }
+  .prompt-share-bar { flex-direction: column; align-items: stretch; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div id="s-land" class="screen active">
+  <div class="land-hero">
+    <div class="calm-blocks">
+      <div class="calm-block"></div>
+      <div class="calm-block"></div>
+      <div class="calm-block"></div>
+      <div class="calm-block"></div>
+      <div class="calm-block"></div>
+    </div>
+    <div class="land-hero-in">
+      <div class="eyebrow">統計思維診斷工具｜人類發展與心理學系陳紹慶老師開發</div>
+      <h1 class="land-title">你的思考資訊的方法<br>有多客觀？</h1>
+      <p class="land-sub">本互動網頁展示陳紹慶老師「機率與統計思維」教學核心主旨，六道診斷題目是取材自近期台北市鼠患話題。</p>
+      <a class="cna-link" href="https://www.cna.com.tw/news/ahel/202601300307.aspx" target="_blank" rel="noopener">
+        中央社報導：115 年首例染漢他病毒亡——安鼠之亂的起點
+        <span class="arrow">↗</span>
+      </a>
+    </div>
+  </div>
+  <div class="land-info">
+    <div class="land-info-in">
+      <div class="info-card">
+        <div class="ic-visual">
+          <svg viewBox="0 0 280 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 110 L32 75" stroke="#c96442" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            <rect x="24" y="75" width="16" height="35" rx="2" fill="#c96442" opacity="0.15"/>
+            <path d="M24 75 Q32 72, 40 75" stroke="#c96442" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <path d="M56 110 L56 55" stroke="#c96442" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            <rect x="48" y="55" width="16" height="55" rx="2" fill="#c96442" opacity="0.2"/>
+            <path d="M48 55 Q56 52, 64 55" stroke="#c96442" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <path d="M80 110 L80 40" stroke="#c96442" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            <rect x="72" y="40" width="16" height="70" rx="2" fill="#c96442" opacity="0.25"/>
+            <path d="M72 40 Q80 37, 88 40" stroke="#c96442" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <path d="M104 110 L104 62" stroke="#c96442" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            <rect x="96" y="62" width="16" height="48" rx="2" fill="#c96442" opacity="0.18"/>
+            <path d="M96 62 Q104 59, 112 62" stroke="#c96442" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <path d="M18 112 Q70 110, 120 112" stroke="#5e5d59" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.4"/>
+            <circle cx="160" cy="85" r="5" fill="#c96442" opacity="0.6"/>
+            <circle cx="175" cy="65" r="4" fill="#c96442" opacity="0.5"/>
+            <circle cx="195" cy="75" r="6" fill="#c96442" opacity="0.7"/>
+            <circle cx="210" cy="50" r="4" fill="#c96442" opacity="0.5"/>
+            <circle cx="225" cy="60" r="5" fill="#c96442" opacity="0.6"/>
+            <circle cx="185" cy="95" r="4" fill="#c96442" opacity="0.4"/>
+            <circle cx="240" cy="45" r="5" fill="#c96442" opacity="0.6"/>
+            <circle cx="220" cy="80" r="4" fill="#c96442" opacity="0.5"/>
+            <path d="M152 98 Q185 75, 220 60 Q240 50, 255 42" stroke="#5e5d59" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.5" stroke-dasharray="4 3"/>
+            <circle cx="248" cy="108" r="18" stroke="#c96442" stroke-width="2.5" fill="none" opacity="0.6"/>
+            <path d="M260 120 L272 132" stroke="#c96442" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+            <circle cx="248" cy="108" r="10" fill="#c96442" opacity="0.08"/>
+            <text x="245" y="114" font-family="Georgia, serif" font-size="18" fill="#c96442" opacity="0.7" font-weight="500">?</text>
+            <path d="M145 30 Q150 28, 155 30 Q160 32, 165 30" stroke="#e8e6dc" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.6"/>
+            <path d="M140 120 Q145 118, 150 120" stroke="#e8e6dc" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="ic-content">
+          <div class="ic-tag">教學主旨</div>
+          <div class="ic-title">為什麼要學統計思維？</div>
+          <div class="ic-body">
+            陳紹慶老師的教學以<strong>機率與統計思維</strong>為核心，引導學生掌握統計推論的本質，培養在不確定性中做出明智判斷的能力。透過貝氏思維等多元視角，學習識別日常資訊中的認知謬誤——區分測量代理指標與真實現象、察覺缺失資訊、識別邏輯跳躍、找出選擇性引用。這些批判性思考工具，是洞察數據背後真實意義的基礎，也是認識與研究心理學知識的核心方法。
+            <div class="pills">
+              <span class="pill">6 道情境題</span>
+              <span class="pill">約 5 分鐘</span>
+              <span class="pill">選項每次隨機排列</span>
+              <span class="pill">附 AI 啟動提示詞</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="land-cta">
+    <div class="land-cta-in">
+      <p>完成六題診斷，系統會根據你的答題模式，提供可直接貼給 AI 的學習啟動提示詞。</p>
+      <button class="btn-p" onclick="startQuiz()">開始診斷 →</button>
+    </div>
+  </div>
+</div>
+
+<div id="s-quiz" class="screen">
+  <div class="quiz-hd">
+    <div class="quiz-hd-in">
+      <span class="prog-lbl" id="prog-lbl">第 1 題，共 6 題</span>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="quiz-body">
+    <div id="q-box"></div>
+    <div class="quiz-nav">
+      <button class="btn-g" id="btn-prev" onclick="prevQ()">← 上一題</button>
+      <button class="btn-p" id="btn-next" onclick="nextQ()">下一題 →</button>
+    </div>
+    <div id="need-ans" class="need-ans" style="display:none">請先選擇一個答案 ↑</div>
+  </div>
+</div>
+
+<div id="s-res" class="screen">
+  <div class="res-hero">
+    <div class="res-hero-in">
+      <div class="res-badge" id="r-badge"></div>
+      <div class="res-text">
+        <div class="res-lbl">答題結果</div>
+        <div class="res-score"><em id="r-correct">0</em> / 6</div>
+        <div id="r-rank"></div>
+        <div class="res-verdict" id="r-verdict"></div>
+        <div class="res-sum" id="r-sum"></div>
+      </div>
+    </div>
+  </div>
+  <div class="res-body" id="r-body"></div>
+  <div class="res-bar">
+    <div class="res-bar-in">
+      <button class="btn-s" onclick="goLanding()">← 回首頁</button>
+      <button class="btn-p" onclick="goPrompt()">查看 AI 提示詞 →</button>
+    </div>
+  </div>
+</div>
+
+<div id="s-prompt" class="screen">
+  <div class="prompt-hero">
+    <div class="prompt-hero-in">
+      <h1>AI 學習代理者<br>啟動提示詞</h1>
+      <p>根據你的答題結果，以下提供對應的 AI 啟動提示詞。複製後貼給 Claude 或任何 AI，引導你重新思考答錯的場景。</p>
+    </div>
+  </div>
+  <div class="prompt-body" id="p-body"></div>
+  <div class="contact-sec">
+    <div class="contact-in">
+      <div class="contact-hd">聯絡陳紹慶老師</div>
+      <div class="contact-sub">有興趣深化統計思維學習路徑、診斷評量設計，或課程相關事宜</div>
+      <div class="contact-card">
+        <div class="ct-info">
+          <div class="ct-name">陳紹慶 老師</div>
+          <div class="ct-dept">慈濟大學 人類發展與心理學系</div>
+          <div class="ct-row"><div class="ct-lbl">Email</div><div class="ct-val"><a href="mailto:csc2009@mail.tcu.edu.tw">csc2009@mail.tcu.edu.tw</a></div></div>
+          <div class="ct-row"><div class="ct-lbl">系所</div><div class="ct-val"><a href="https://hdd.tcu.edu.tw/" target="_blank" rel="noopener">hdd.tcu.edu.tw ↗</a></div></div>
+        </div>
+        <div class="ct-actions">
+          <a class="ct-btn line" href="#" id="line-share-btn">LINE 分享提示詞</a>
+          <a class="ct-btn email" href="#" id="mail-share-btn">Email 寄給自己</a>
+          <button class="ct-btn copy2" id="copy2-btn" onclick="copyContact()">複製聯絡資訊</button>
+        </div>
+      </div>
+      <div class="share-note">
+        點擊「LINE 分享提示詞」會開啟 LINE 並帶入本次診斷對應的 AI 提示詞；
+        「Email 寄給自己」則開啟郵件程式並填入提示詞內容，方便日後取用。
+      </div>
+    </div>
+  </div>
+  <div class="res-bar">
+    <div class="res-bar-in">
+      <button class="btn-s" onclick="goResults()">← 回解答說明</button>
+      <button class="btn-p" onclick="startQuiz()">重新測驗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BADGES = {
+  bronze: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bronzeGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#e8a060"/><stop offset="50%" style="stop-color:#cd7f32"/><stop offset="100%" style="stop-color:#a0522d"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="url(#bronzeGrad)" opacity="0.15"/><circle cx="60" cy="60" r="54" stroke="url(#bronzeGrad)" stroke-width="3" fill="none"/><circle cx="60" cy="60" r="44" stroke="#cd7f32" stroke-width="1.5" fill="none" opacity="0.4"/><path d="M60 25 L65 45 L85 45 L69 57 L75 77 L60 65 L45 77 L51 57 L35 45 L55 45 Z" fill="#cd7f32" opacity="0.8"/><text x="60" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#cd7f32" font-weight="500">需要加強</text></svg>`,
+  silver: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="silverGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#e8e8e8"/><stop offset="50%" style="stop-color:#c0c0c0"/><stop offset="100%" style="stop-color:#a0a0a0"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="url(#silverGrad)" opacity="0.15"/><circle cx="60" cy="60" r="54" stroke="url(#silverGrad)" stroke-width="3" fill="none"/><circle cx="60" cy="60" r="44" stroke="#c0c0c0" stroke-width="1.5" fill="none" opacity="0.5"/><path d="M60 22 L66 42 L88 42 L70 56 L77 78 L60 64 L43 78 L50 56 L32 42 L54 42 Z" fill="#c0c0c0" opacity="0.85"/><text x="60" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#a8a8a8" font-weight="500">基本具備</text></svg>`,
+  gold: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#fff4a3"/><stop offset="50%" style="stop-color:#ffd700"/><stop offset="100%" style="stop-color:#daa520"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="url(#goldGrad)" opacity="0.2"/><circle cx="60" cy="60" r="54" stroke="url(#goldGrad)" stroke-width="3.5" fill="none"/><circle cx="60" cy="60" r="44" stroke="#ffd700" stroke-width="1.5" fill="none" opacity="0.5"/><path d="M60 20 L67 42 L90 42 L72 57 L79 80 L60 66 L41 80 L48 57 L30 42 L53 42 Z" fill="#ffd700"/><text x="60" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#d4a800" font-weight="500">相當紮實</text></svg>`,
+  platinum: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="platGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#ffffff"/><stop offset="50%" style="stop-color:#e5e4e2"/><stop offset="100%" style="stop-color:#c0c0c8"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="60" cy="60" r="54" fill="url(#platGrad)" opacity="0.25"/><circle cx="60" cy="60" r="54" stroke="url(#platGrad)" stroke-width="4" fill="none" filter="url(#glow)"/><circle cx="60" cy="60" r="46" stroke="#e5e4e2" stroke-width="1" fill="none" opacity="0.6"/><circle cx="60" cy="60" r="40" stroke="#d0d0d0" stroke-width="0.5" fill="none" opacity="0.4"/><path d="M60 18 L68 42 L93 42 L73 58 L81 83 L60 68 L39 83 L47 58 L27 42 L52 42 Z" fill="#e5e4e2" filter="url(#glow)"/><circle cx="60" cy="52" r="8" fill="#ffffff" opacity="0.6"/><text x="60" y="102" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#b0b0b0" font-weight="600">完美過關</text></svg>`
+};
+
+const QS = [
+  {id:1,rule:"規則 13",sub:"數字說的跟你想的是同一件事嗎？",scene:"台北市老鼠投訴熱線某月接獲 890 通電話，低於去年同期。市府官員說：「老鼠問題有所改善。」然而街坊鄰居普遍反映「現在老鼠比以前多太多了」。\n\n以下哪個說法對官員的結論最準確？",opts:["官員的結論有道理，因為電話數量減少是客觀可量化的指標，相比之下街坊的感受太主觀、不具系統性，難以作為反駁依據","官員的結論有問題：「打電話的人變少」不等於「老鼠真的變少」——通報意願、管道知曉度都會影響通報量","民眾的感受不夠客觀，而且缺乏具體數據支持，應以官方數字為準，畢竟政府有系統化的數據收集機制","應該等年度統計資料出爐再做判斷，目前兩邊說法都缺乏完整的時間序列數據，無法確定誰說得對"],correct:1,exp:"通報量衡量的是「打電話的行為」，而非「老鼠的實際數量」。若市民覺得打了也沒用或不知道有熱線，電話都會減少，但老鼠不會因此變少。用來測量的工具，不一定真的在測量我們想了解的事——這正是「數據是一種取樣」的核心。",hint:"批評任何結論前，先問：「這個數字到底在量什麼行為，跟我真正想知道的事有多遠？」"},
+  {id:2,rule:"規則 12",sub:"你知道什麼關鍵資訊缺了嗎？",scene:"新聞報導：「台北今年已出現 2 例漢他病毒確診！市民務必提高警覺，感染風險不可小覷！」但流行病學報告指出：兩例患者皆為 70 歲以上男性、有慢性病史，且感染地點均為室內通風不佳、長期有鼠糞的封閉空間。\n\n要判斷「一般市民的感染風險」，下列哪項資訊最關鍵、但新聞卻沒有提供？",opts:["漢他病毒是否可以人傳人，這決定了疫情是否會在社區大規模擴散，也影響一般民眾需要採取什麼樣的預防措施","哪些條件（年齡、健康狀況、接觸環境）真正決定感染風險，以及一般健康民眾的實際風險有多低","確診的兩人過去一個月曾去過哪些公共場所，包括餐廳、市場、大眾運輸工具等，以便追蹤可能的接觸者","政府有沒有足夠的醫療資源來應對疫情，包括醫院的病床數量、疫苗的庫存量，以及專業醫護人員的配置"],correct:1,exp:"知道「有 2 例」之後，我們真正需要的是：什麼樣的人在什麼樣的環境下才有高風險？2 例全都是高齡慢性病患者在特定封閉環境感染，說明風險不是均勻分配給每一個市民的。沒有「誰最容易中招」這項資訊，就無法判斷自己實際面臨的風險大小。",hint:"判斷個人風險時，記得問：「這項風險是分配給所有人的，還是特定群體的？」"},
+  {id:3,rule:"規則 14",sub:"這個推理說得通嗎？",scene:"流行病學醫師說：「都市更新工程拆除舊建築，把棲息其中的老鼠驅趕到附近街道，是近期老鼠出沒增加的重要原因之一。」\n\n某些網路討論則認為：「因為最近垃圾清運不夠確實，所以老鼠才到處跑。」\n\n以下哪個說法對這兩種解釋的邏輯最準確？",opts:["兩種解釋都合理，可以同時成立，無需比較誰對誰錯，因為老鼠增加可能是多種因素共同作用的結果，不必排斥多元解釋","網路討論把「都更驅鼠」的機制偷換成「垃圾管理不佳」，卻沒有提供支持這個替換的獨立依據","醫師的說法屬於專業意見，比網路討論更可信，因為流行病學專家受過系統訓練，對於生態環境與疾病傳播有專業判斷力","只有在完整調查老鼠數量分布、比對不同區域的差異之後，才能評論任何一種解釋是否正確，目前資料都不夠充分"],correct:1,exp:"醫師的「都更→棲地破壞→老鼠外移」有明確的生態機制支撐。網路討論卻在沒有對應依據的情況下，直接換成另一個原因。這是「換掉前提、保留結論」的邏輯跳躍——即使垃圾管理也可能是因素，也需要獨立的依據，不能搭便車。",hint:"每一個原因主張都需要屬於自己的支撐依據，不能只是替換別人有依據的解釋。"},
+  {id:4,rule:"規則 15",sub:"分析有沒有遺漏整體全貌？",scene:"社群媒體上有人分享：「前市長任內曾刪除某年度的滅鼠相關預算，正是今日老鼠肆虐的根本原因。」\n\n事實查核報告卻顯示：該市長任內整體滅鼠相關預算從 26 萬元增加到 200 萬元以上，其間雖有個別項目調整，但總體投入大幅上升。\n\n原始說法在分析上最主要遺漏了什麼？",opts:["沒有說明老鼠問題從哪一年開始惡化，也沒有交代市府在各任市長任期內分別採取了什麼措施，讓人無法追溯問題真正的起點","只挑出某個被刪的單一項目，忽略了整體預算的全貌——局部減少不代表整體方向也是縮減","沒有說清楚這位前市長的施政理念和政策方向，也沒有解釋為什麼會做出這樣的預算調整決定，讓人難以理解其動機","滅鼠預算和老鼠數量的關係本來就很難確定，因為老鼠繁殖受到太多因素影響，單純看預算數字無法建立直接因果關係"],correct:1,exp:"只呈現「某個項目被刪」，卻不呈現「整體預算其實大幅增加」，是分析不完整的典型：選擇性地只看支持自己結論的部分。完整的分析需要交代全貌，不能只取對自己立場有利的片段。",hint:"看到論述時，先問：「這個說法有沒有呈現完整的對照資訊，還是只挑了一部分？」"},
+  {id:5,rule:"規則 12 + 15",sub:"同時缺了比較基準和代表性？",scene:"公館捷運站、萬華一帶的鼠患影片在社群媒體上瘋傳，某媒體下標：「台北老鼠危機全面爆發！各區居民人心惶惶。」\n\n以下哪個回應，最能同時指出「缺少比較基準」和「影片樣本不代表全台北」這兩個問題？",opts:["應該採訪更多不同區的市民，了解他們的切身感受，並且蒐集各行政區的投訴數據，才能得出更全面的結論","這些影片只來自特定熱點，無法代表全台北的狀況；同時也沒有過去同期的記錄，不知道現在到底比以前多還是少","影片大多是在深夜或凌晨拍攝，那本來就是老鼠活動最頻繁的時段，白天的情況可能完全不同，這樣的取樣有偏誤","應該等衛生局完成全市調查再評論，因為目前網路上流傳的影片都是民眾自行拍攝，缺乏官方驗證，說什麼都還太早"],correct:1,exp:"問題同時出在兩個層面：（1）取樣代表性：熱點影片不等於全市分布，無法說「全面爆發」。（2）缺少比較基準：沒有往年同月份的鼠患記錄，就算現在看起來很多，也無從判斷是否真的比以前嚴重。",hint:"兩個問題要同時問：「這個樣本代表全體嗎？」以及「有沒有可以比較的歷史基準？」"},
+  {id:6,rule:"規則 13",sub:"統計數字真的在說你以為的那件事嗎？",scene:"台北市公布「漢他病毒通報件數較去年下降 15%」，官員以此說明「防疫措施奏效，市民無需過度恐慌」。但公衛學者指出，通報件數受到「民眾是否主動就醫」、「醫師是否依規定通報」等行為因素影響，不一定反映實際感染情況。\n\n以下哪個說法最能說明為什麼「通報件數下降」不足以得出「感染風險確實降低」的結論？",opts:["官方數字向來不可靠，政府單位常會基於政治考量而操控數據呈現方式，應該以民間自發調查為準，才能反映真實狀況","通報件數記錄的是「有沒有就醫並通報的行為」，而非感染人數的直接測量；若民眾因各種原因減少就醫，件數下降但感染風險可能根本沒變","下降 15% 的幅度不夠大，無法確定這是真正的改善還是統計波動，要超過 50% 才能說是有意義的改變，否則結論太草率","統計數字本來就複雜，涉及很多專業的計算方法和假設條件，一般民眾不需要深究這些技術細節，相信專家判斷即可"],correct:1,exp:"核心問題是：「你量的東西，跟你想了解的東西，是同一件事嗎？」通報件數記錄「就醫＋通報」的行為，不包含未就醫的感染者。數字在測量「代理行為」，而非直接測量「我們真正在乎的事」——不認清這個斷層，就會被「數字下降＝問題改善」的直覺誤導。",hint:"遇到任何上升/下降的數字，先問：「這個數字直接量的是什麼？跟我真正想知道的有多遠？」"}
+];
+
+const PROMPTS = {
+  q1:{title:"Q1 答錯——「電話變少＝老鼠變少」的陷阱",text:`我剛讀到一則新聞：台北市老鼠投訴熱線某月接到的電話比去年少，官員說這代表老鼠問題改善了。我一開始覺得這個說法有道理，但後來被告知這樣想有問題。
+
+請問你：
+1. 「電話數量」跟「老鼠實際數量」，為什麼不一定是同一件事？
+2. 你能舉出 2-3 個「電話減少但老鼠不減少」的具體情況嗎？
+3. 如果我是記者，我應該問官員哪個問題，才能確認他用的數字真的在測量老鼠？
+
+請用我能理解的日常語言說明，不要用統計術語。`},
+  q2:{title:"Q2 答錯——「2 例確診＝所有人都危險」的陷阱",text:`我看到一則新聞說台北出現 2 例漢他病毒確診，我覺得這代表所有市民都有危險。
+但後來發現兩例患者都是 70 歲以上、有慢性病、住在通風不佳的封閉空間。
+
+請幫我想：
+1. 為什麼「有 2 例」這個數字，無法直接告訴我「我個人有多危險」？
+2. 如果我是 35 歲健康上班族，我需要知道哪些額外資訊，才能判斷自己的真實風險？
+3. 新聞說「風險不可小覷」，這句話少說了什麼？
+
+請幫我建立一個「判斷個人風險」的思考步驟，不要用統計術語。`},
+  q3:{title:"Q3 答錯——「替換原因不需要依據」的陷阱",text:`有個醫師說都市更新工程把老鼠從被拆的建築物趕出來，是老鼠增加的原因。
+有些網友說是因為垃圾清運不夠確實。我當時覺得兩個都有道理。
+
+請幫我分析：
+1. 醫師的解釋和網友的解釋，在邏輯結構上有什麼不同？
+2. 「我覺得這個原因也可能」和「我有依據支持這個原因」，有什麼差別？
+3. 如果我要挑戰醫師的說法，我最少需要準備什麼樣的依據？
+
+請用具體例子說明，如何分辨「有支撐的說法」和「只是替換了原因」。`},
+  q4:{title:"Q4 答錯——「局部減少＝整體縮減」的陷阱",text:`我看到有人說前市長任內刪除了某筆滅鼠預算，所以現在老鼠多。
+我沒有覺得這個說法有問題，但後來發現整體滅鼠預算其實從 26 萬增加到 200 萬以上。
+
+請幫我練習：
+1. 為什麼一個項目被刪，不代表整體方向是縮減？
+2. 「只看對自己有利的部分」這種方式，在日常生活中還有哪些常見例子？
+3. 如果我下次看到類似的論述，應該先問自己哪個問題？
+
+請給我一個「檢查分析是否完整」的 3 步驟方法。`},
+  q5:{title:"Q5 答錯——「影片瘋傳＝全面爆發」的陷阱",text:`我看到公館和萬華的大老鼠影片在網路上瘋傳，覺得台北鼠患真的全面爆發了。
+但後來發現這個判斷有兩個問題：影片只來自特定地點，也沒有比較去年同期的狀況。
+
+請幫我理清：
+1. 「影片來自特定熱點」為什麼不能代表「全台北」？
+2. 「現在看起來很多老鼠」和「現在比以前多」，為什麼是不同的說法？
+3. 如果我要判斷「鼠患是否真的比以前嚴重」，需要先有什麼資訊？
+
+請用一個我熟悉的日常例子，說明「局部觀察」和「全面判斷」的差距。`},
+  q6:{title:"Q6 答錯——「通報件數下降＝感染風險降低」的陷阱",text:`台北市說漢他病毒通報件數比去年少了 15%，官員說防疫奏效。
+我覺得這很合理，但後來學者說通報件數受「有沒有就醫」和「有沒有通報」影響，
+不一定反映真實感染情況。
+
+我不太懂這個差別，請你幫我：
+1. 用一個日常比喻，說明「記錄某種行為的數字」和「真正想了解的現象」可以不一樣。
+2. 舉出 2 個讓通報件數下降、但感染風險根本沒變甚至升高的情況。
+3. 官員應該加上什麼說明，才能讓「通報件數下降」更有說服力？
+
+請不要用統計學術語，用普通人也能懂的語言。`},
+  q1q6:{title:"Q1 + Q6 都答錯——容易把「代替品數字」誤認為「本人」",text:`我最近做了一個統計思維自我評估，發現我有個共同盲點：
+
+- 我覺得「打電話通報的次數少」就代表「老鼠真的少了」
+- 我覺得「漢他病毒通報件數下降」就代表「感染風險真的降低了」
+
+請幫我理解這兩個錯誤的共同根源：
+1. 這兩個錯誤有什麼相同的思考模式？
+2. 「測量工具記錄的東西」和「我們真正在乎的事」，什麼情況下一致、什麼情況下分離？
+3. 下次遇到政府公布的數字，我應該先問自己什麼問題？
+
+請給我一個「解讀官方數字」的懷疑性思考清單（3-5 個問題）。`},
+  q2q5:{title:"Q2 + Q5 都答錯——容易把「局部訊號」擴大成「全面結論」",text:`我做了一個自我評估，發現我有個習慣：
+
+- 看到 2 例漢他病毒確診，就覺得「所有市民都很危險」
+- 看到公館和萬華的鼠患影片瘋傳，就覺得「台北鼠患全面爆發」
+
+這兩個判斷都跳得太快了。請幫我：
+1. 這兩個錯誤的共同模式是什麼？
+2. 什麼樣的「局部訊號」可以推論到整體，什麼樣的不行？
+3. 下次看到「驚人個案」或「爆紅影片」，我應該先做什麼思考動作？
+
+請用安鼠之亂的例子，給我一個「從局部訊號到整體判斷」的推論檢查清單。`},
+  q3q4:{title:"Q3 + Q4 都答錯——容易接受沒有完整依據的推論",text:`我做了一個統計思維自我評估，發現：
+
+- 我沒有注意到「垃圾清運不好」這個說法沒有自己的依據，只是替換了另一個有依據的解釋
+- 我沒有注意到「某預算被刪」這個說法遺漏了整體預算大幅增加的事實
+
+這兩個錯誤都跟「論述是否完整有依據」有關。請幫我：
+1. 這兩個錯誤的共同點是什麼？
+2. 「有依據」和「聽起來合理」有什麼不同？
+3. 我如何快速判斷一個論述是否遺漏了重要的對照資訊？
+
+請給我一個「評估論述是否有完整依據」的 3 個問題清單。`},
+  allWrong:{title:"全錯版——從頭建立統計直覺",text:`我剛完成一份關於台北安鼠之亂的統計思維自我評估，6 題全部答錯（或大部分答錯）。
+這些題目涵蓋：數字測量的是什麼、個案能推論什麼、因果推論的依據、分析的完整性。
+
+我希望你扮演一個耐心的思考引導者，幫我從「安鼠之亂」這個生活事件出發，
+重新建立對這些統計直覺陷阱的認識。
+
+請從最基本的問題開始：
+「你看到一則新聞說台北老鼠投訴電話比去年少，你覺得老鼠問題改善了嗎？為什麼？」
+
+請用蘇格拉底式問答引導我，一次只問我一個問題，等我回答再繼續。
+不要一次給我太多資訊，先聽我怎麼想，再根據我的回答決定下一步。`},
+  allCorrect:{title:"全對版——面對更複雜的挑戰",text:`我完成了一份統計思維自我評估，6 題全部答對。
+這些題目測的是：識別代理指標的陷阱、察覺缺少的關鍵資訊、識別邏輯跳躍、
+找出選擇性引用、同時看到取樣和基準問題、分辨行為記錄和現象測量。
+
+我想進一步練習把這些能力用在更複雜的情境。請給我一個新的挑戰：
+
+提供一則近期的台灣新聞情境（或你創造一個類似的情境），其中至少包含兩個不同類型的統計思維陷阱。先讓我自己分析，再給我回饋。
+
+假設我已經了解「測量什麼 vs 想知道什麼」、「局部 vs 整體」、「有依據 vs 聽起來合理」等基本概念。
+請不要使用統計學術語，但可以要求我說出清晰的推理步驟。`}
+};
+
+let cur=0, ans=new Array(6).fill(null), shuffled=[], activePromptKey='allCorrect';
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function goLanding(){show('s-land');}
+function goResults(){show('s-res');}
+function goPrompt(){show('s-prompt');}
+
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startQuiz(){
+  cur=0;ans=new Array(6).fill(null);
+  shuffled=QS.map(q=>{const idx=shuffle([0,1,2,3]);return{opts:idx.map(i=>q.opts[i]),correctShuffled:idx.indexOf(q.correct)};});
+  renderQ();show('s-quiz');
+}
+
+function renderQ(){
+  const q=QS[cur],sh=shuffled[cur],sel=ans[cur];
+  document.getElementById('prog-lbl').textContent=`第 ${cur+1} 題，共 6 題`;
+  document.getElementById('prog-fill').style.width=`${(cur/6)*100}%`;
+  document.getElementById('btn-prev').style.visibility=cur===0?'hidden':'visible';
+  document.getElementById('btn-next').textContent=cur===5?'查看結果 →':'下一題 →';
+  document.getElementById('need-ans').style.display='none';
+  const sceneHtml=q.scene.split('\n\n').map(p=>`<p>${p}</p>`).join('');
+  const optsHtml=sh.opts.map((o,i)=>`<button class="opt${sel===i?' sel':''}" onclick="pick(${i})"><div class="opt-ltr">${String.fromCharCode(65+i)}</div><div class="opt-txt">${o}</div></button>`).join('');
+  document.getElementById('q-box').innerHTML=`<div class="q-rule">${q.rule}</div><div class="q-num">Q${q.id} / 6</div><h2 class="q-title">${q.sub}</h2><div class="q-scene">${sceneHtml}</div><div class="opts">${optsHtml}</div>`;
+}
+
+function pick(i){ans[cur]=i;document.querySelectorAll('.opt').forEach((el,idx)=>el.classList.toggle('sel',idx===i));document.getElementById('need-ans').style.display='none';}
+function prevQ(){if(cur>0){cur--;renderQ();}}
+function nextQ(){
+  if(ans[cur]===null){document.getElementById('need-ans').style.display='block';const o=document.querySelector('.opts');o.classList.add('shake');setTimeout(()=>o.classList.remove('shake'),300);return;}
+  if(cur<5){cur++;renderQ();}else showResults();
+}
+
+function getRank(c){
+  if(c<=1)return{key:'bronze',label:'需要加強',cls:'bronze'};
+  if(c<=3)return{key:'silver',label:'基本具備',cls:'silver'};
+  if(c<=5)return{key:'gold',label:'相當紮實',cls:'gold'};
+  return{key:'platinum',label:'完美過關',cls:'platinum'};
+}
+
+function showResults(){
+  const correct=ans.filter((a,i)=>a===shuffled[i].correctShuffled).length;
+  const wrongNums=ans.map((a,i)=>a!==shuffled[i].correctShuffled?i+1:null).filter(Boolean);
+  const rank=getRank(correct);
+  document.getElementById('r-correct').textContent=correct;
+  document.getElementById('r-badge').innerHTML=BADGES[rank.key];
+  document.getElementById('r-rank').innerHTML=`<span class="res-rank ${rank.cls}">${rank.label}</span>`;
+  let verdict,sum;
+  if(correct===6){verdict='全部答對！統計直覺相當紮實。';sum='六題全對，代表你已能識別代理指標陷阱、察覺缺失資訊、識別邏輯跳躍，以及找出選擇性引用。';}
+  else if(correct>=4){verdict=`答對 ${correct} 題，具備基本統計直覺。`;sum=`有 ${6-correct} 道題的推論方式可以再強化。下方說明指出你的盲點。`;}
+  else if(correct>=2){verdict=`答對 ${correct} 題，有幾個常見直覺陷阱需要注意。`;sum='搭配 AI 啟動提示詞，跟 AI 一起重新練習這些場景。';}
+  else{verdict=`答對 ${correct} 題——正是重新建立統計直覺的好時機。`;sum='大多數題目都落入了常見的直覺陷阱，這是起點。下一頁有「從頭建立」提示詞，可以帶著它找 AI 一問一答。';}
+  document.getElementById('r-verdict').textContent=verdict;
+  document.getElementById('r-sum').textContent=sum;
+  let html='<h2 class="sec-hd">逐題說明</h2>';
+  QS.forEach((q,i)=>{
+    const sh=shuffled[i],ok=ans[i]===sh.correctShuffled,cls=ok?'ok':'no';
+    const userTxt=ans[i]!==null?`${String.fromCharCode(65+ans[i])}）${sh.opts[ans[i]]}`:'（未作答）';
+    const corTxt=`${String.fromCharCode(65+sh.correctShuffled)}）${sh.opts[sh.correctShuffled]}`;
+    html+=`<div class="a-card"><div class="a-hd"><div class="a-icon ${cls}">${ok?'✓':'✗'}</div><div class="a-title">Q${q.id}｜${q.sub}</div><div class="a-status ${cls}">${ok?'答對':'答錯'}</div></div><div class="a-body">${!ok?`<div class="a-cmp"><div class="a-row"><div class="a-row-lbl you">你答</div><div class="a-row-val">${userTxt}</div></div><div class="a-row"><div class="a-row-lbl cor">正確</div><div class="a-row-val">${corTxt}</div></div></div>`:''}<div class="a-exp">${q.exp}${!ok?`<div class="a-hint">${q.hint}</div>`:''}</div></div></div>`;
+  });
+  document.getElementById('r-body').innerHTML=html;
+  buildPromptPage(wrongNums,correct);
+  show('s-res');
+}
+
+function buildPromptPage(wrongNums,correct){
+  let promptKey;let html='';
+  
+  html+='<div class="prompt-share-sec">';
+  if(correct===6){promptKey='allCorrect';html+=`<div class="all-ok"><div class="all-ok-icon">🎯</div><div class="all-ok-title">全部答對！</div><div class="all-ok-txt">準備好面對更進階的挑戰了。</div></div><p style="font-size:15px;color:var(--muted);line-height:1.7;margin:0 0 20px;">以下進階提示詞可以帶你挑戰包含多重陷阱的複雜情境。</p>${pCard('allCorrect')}`;}
+  else if(wrongNums.length>=5){promptKey='allWrong';html+=`<p style="font-size:15px;color:var(--muted);line-height:1.7;margin:0 0 20px;">遇到多數題目的直覺陷阱很正常。這份提示詞透過蘇格拉底式問答帶你重新思考每一個場景。</p>${pCard('allWrong')}`;}
+  else{const used=new Set();let cards='';if(wrongNums.includes(1)&&wrongNums.includes(6)){cards+=pCard('q1q6');used.add(1);used.add(6);promptKey='q1q6';}if(wrongNums.includes(2)&&wrongNums.includes(5)){cards+=pCard('q2q5');used.add(2);used.add(5);promptKey=promptKey||'q2q5';}if(wrongNums.includes(3)&&wrongNums.includes(4)){cards+=pCard('q3q4');used.add(3);used.add(4);promptKey=promptKey||'q3q4';}wrongNums.forEach(n=>{if(!used.has(n)){cards+=pCard('q'+n);promptKey=promptKey||('q'+n);}});html+=cards;}
+
+  html+=`
+    <div class="prompt-share-bar">
+      <div class="prompt-share-bar-lbl">分享提示詞給自己：</div>
+      <div class="prompt-share-btns">
+        <a class="share-btn line" href="#" id="line-share-btn2">LINE 分享</a>
+        <a class="share-btn email" href="#" id="mail-share-btn2">Email 寄送</a>
+        <button class="share-btn copy" onclick="copyActivePrompt(this)">複製全部</button>
+      </div>
+    </div>
+  </div>`;
+
+  html+=`
+  <div class="section-divider">
+    <div class="section-divider-icon">📚</div>
+  </div>
+
+  <div class="course-sec">
+    <h2 class="sec-hd">關於陳紹慶老師</h2>
+    <div class="instructor-card">
+      <div class="instructor-photo">
+        <img src="mopjfv9v.png" alt="陳紹慶老師">
+      </div>
+      <div class="instructor-info">
+        <div class="instructor-name">陳紹慶 老師</div>
+        <div class="instructor-dept">慈濟大學 人類發展與心理學系 副教授</div>
+        <div class="instructor-bio">
+          專長領域包括認知心理學、統計方法論與開放科學。致力於將統計思維融入日常決策教育，透過真實情境案例培養學生的批判性思考能力。研究興趣涵蓋再現危機、貝氏統計推論，以及科學傳播。
+        </div>
+      </div>
+    </div>
+    
+    <h2 class="sec-hd">開設課程</h2>
+    <div class="course-grid">
+      <div class="course-card">
+        <div class="cc-tag">統計方法</div>
+        <div class="cc-title">機率與統計思維</div>
+        <div class="cc-body">
+          以統計推論為核心的方法論課程，培養在不確定性中做出明智判斷的能力。課程涵蓋：
+          <ul>
+            <li>貝氏思維與機率推論基礎</li>
+            <li>識別日常資訊中的認知謬誤</li>
+            <li>區分測量指標與真實現象</li>
+            <li>批判性閱讀與科學素養</li>
+          </ul>
+        </div>
+      </div>
+      <div class="course-card">
+        <div class="cc-tag">文化心理學</div>
+        <div class="cc-title">文化演化心理學（WEIRD心理學）</div>
+        <div class="cc-body">
+          探討現代西方人獨特心理特質的文化起源，結合人類學、歷史學與心理學視角。課程涵蓋：
+          <ul>
+            <li>WEIRD 偏誤反思</li>
+            <li>知覺、認知與利社會行為的文化差異</li>
+            <li>婚家制度與文化基因演化</li>
+            <li>AI 發展對人類文化演化的影響</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('p-body').innerHTML=html;
+  activePromptKey=promptKey||'allCorrect';
+  setupContactButtons();
+  setupShareButtons2();
+}
+
+function pCard(key){const p=PROMPTS[key];const esc=p.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');return`<div class="p-card"><div class="p-hd"><div class="p-title">${p.title}</div><div class="p-actions"><button class="line-btn" onclick="shareLinePrompt('${key}')">LINE</button><button class="mail-btn" onclick="mailPrompt('${key}')">Email</button><button class="copy-btn" onclick="copyP(this,'${key}')">複製</button></div></div><div class="p-body"><pre class="p-text">${esc}</pre></div></div>`;}
+
+function copyP(btn,key){const txt=PROMPTS[key].text;navigator.clipboard.writeText(txt).catch(()=>{const ta=Object.assign(document.createElement('textarea'),{value:txt,style:'position:fixed;opacity:0'});document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);});btn.textContent='已複製 ✓';btn.classList.add('copied');setTimeout(()=>{btn.textContent='複製';btn.classList.remove('copied');},2200);}
+function copyActivePrompt(btn){const txt=PROMPTS[activePromptKey].text;navigator.clipboard.writeText(txt).catch(()=>{const ta=Object.assign(document.createElement('textarea'),{value:txt,style:'position:fixed;opacity:0'});document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);});btn.textContent='已複製 ✓';setTimeout(()=>{btn.textContent='複製全部';},2200);}
+function shareLinePrompt(key){window.open('line://msg/text/'+encodeURIComponent(PROMPTS[key].text),'_blank');}
+function mailPrompt(key){const p=PROMPTS[key];const sub=encodeURIComponent('統計思維 AI 學習提示詞：'+p.title);const body=encodeURIComponent(p.text+'\n\n---\n來源：慈濟大學人類發展與心理學系 統計思維診斷網頁\n聯絡：csc2009@mail.tcu.edu.tw');window.location.href=`mailto:?subject=${sub}&body=${body}`;}
+function setupContactButtons(){const p=PROMPTS[activePromptKey];const sub=encodeURIComponent('統計思維 AI 學習提示詞：'+p.title);const body=encodeURIComponent(p.text+'\n\n---\n來源：慈濟大學人類發展與心理學系 統計思維診斷網頁\n聯絡：csc2009@mail.tcu.edu.tw');document.getElementById('line-share-btn').href='line://msg/text/'+encodeURIComponent(p.text);document.getElementById('mail-share-btn').href=`mailto:?subject=${sub}&body=${body}`;}
+function setupShareButtons2(){const p=PROMPTS[activePromptKey];const sub=encodeURIComponent('統計思維 AI 學習提示詞：'+p.title);const body=encodeURIComponent(p.text+'\n\n---\n來源：慈濟大學人類發展與心理學系 統計思維診斷網頁\n聯絡：csc2009@mail.tcu.edu.tw');document.getElementById('line-share-btn2').href='line://msg/text/'+encodeURIComponent(p.text);document.getElementById('mail-share-btn2').href=`mailto:?subject=${sub}&body=${body}`;}
+function copyContact(){const txt='陳紹慶老師｜慈濟大學人類發展與心理學系\nEmail：csc2009@mail.tcu.edu.tw\n系網頁：https://hdd.tcu.edu.tw/';const btn=document.getElementById('copy2-btn');navigator.clipboard.writeText(txt).catch(()=>{const ta=Object.assign(document.createElement('textarea'),{value:txt,style:'position:fixed;opacity:0'});document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);});btn.textContent='已複製 ✓';setTimeout(()=>{btn.textContent='複製聯絡資訊';},2200);}
+</script>
+</body>
+</html>
